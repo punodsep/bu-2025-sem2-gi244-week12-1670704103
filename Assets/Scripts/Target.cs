@@ -20,6 +20,9 @@ public class Target : MonoBehaviour, IPointerClickHandler
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        rb.AddForce(RandomForce(), ForceMode.Impulse);
+        rb.AddTorque(RandomTorque(), RandomTorque(), RandomTorque());
+        transform.position = RandomSpawnPos();
     }
 
     Vector3 RandomForce()
@@ -40,11 +43,23 @@ public class Target : MonoBehaviour, IPointerClickHandler
     // NOTE: OnPointerClick is part of IPointerClickHandler interface
     public void OnPointerClick(PointerEventData eventData)
     {
+        Debug.Log("Clicked");
+        Destroy(this.gameObject);
 
+        var gm = FindAnyObjectByType<GameManager>();
+        gm.UpdateScore(point);
     }
 
     private void OnTriggerEnter(Collider other)
     {
-
+        if (other.CompareTag("Sensor"))
+        {
+            Destroy(this.gameObject);
+            if (this.gameObject.CompareTag("Food"))
+            {
+                var gm = FindAnyObjectByType<GameManager>();
+                gm.UpdateScore(-10);
+            }
+        }
     }
 }
